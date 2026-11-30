@@ -13,7 +13,7 @@
   var plataforma = nativo && Cap.getPlatform ? Cap.getPlatform() : "web";
   var AU = nativo && Cap.Plugins.AppUpdate;
   // ID numérico do app na App Store (App Store Connect > Informações do app > Apple ID). Vazio = sem aviso no iPhone.
-  var APP_STORE_ID = "";
+  var APP_STORE_ID = "6830687000";
   var CHAVE = "toque-atualizar";
   var INTERVALO = 6 * 3600 * 1000;        // ao voltar para o app, procura de novo se passaram 6 horas
   var ESPERA_RECUSA = 3 * 86400 * 1000;   // se a pessoa disse "agora não", só pergunta de novo em 3 dias
@@ -89,6 +89,9 @@
       if (!maior(nova, window.VERSAO || info.currentVersionName)) return { estado: "atual" };
       if (!manual && recusouHaPouco(nova)) return { estado: "recusada" };
       return { estado: "disponivel", versao: nova };
+    }, function () {
+      // a App Store só responde depois que o app está publicado; até lá (e na revisão da Apple) conta como "em dia"
+      return { estado: "atual" };
     });
   }
 
