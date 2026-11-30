@@ -25,7 +25,7 @@ def script(nome):
     return "<script>\n" + ler(nome).replace("</script", "<\\/script") + "\n</script>"
 
 corpo = corpo.replace('<script src="app.js"></script>', script("biblia.js") + "\n" + script("versao.js") + "\n" + script("app.js"))
-for nome in ("verses.js", "cena.js", "loja.js"):
+for nome in ("verses.js", "cena.js", "loja.js", "lembrete.js", "atualizar.js"):
     corpo = corpo.replace('<script src="%s"></script>' % nome, script(nome))
 
 saida = "<title>Toque Sagrado</title>\n" + fontes + "\n<style>\n" + ler("style.css") + "\n</style>\n" + corpo

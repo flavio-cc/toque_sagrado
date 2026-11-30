@@ -33,7 +33,7 @@ ouvir a narração, ler o capítulo inteiro e compartilhar a imagem nas redes.
 
 | Arquivo | Papel |
 | --- | --- |
-| `index.html` | Telas e folhas (sheets). Ordem dos scripts importa: `verses.js`, `cena.js`, `loja.js`, `lembrete.js`, `app.js` (o `biblia.js` é carregado sob demanda pelo leitor) |
+| `index.html` | Telas e folhas (sheets). Ordem dos scripts importa: `verses.js`, `cena.js`, `loja.js`, `lembrete.js`, `atualizar.js`, `app.js` (o `biblia.js` é carregado sob demanda pelo leitor) |
 | `style.css` | Visual "papel e lápis": fundo de papel, dourado, fonte EB Garamond na interface |
 | `app.js` | Toda a lógica: estado, escolha do versículo, raspagem, botões, coleção, leitor, compartilhar, limites diários, Premium |
 | `cena.js` | Desenha a imagem de cada carta (foto do tema + texto; cenas procedurais em canvas só se a foto falhar) e gera a imagem de compartilhar. Expõe `window.CENA` |
@@ -41,6 +41,7 @@ ouvir a narração, ler o capítulo inteiro e compartilhar a imagem nas redes.
 | `biblia.js` | **Gerado.** `window.BIBLIA`: Salmos e Provérbios completos, para o leitor de capítulo |
 | `loja.js` | Anúncio premiado (AdMob) e compras (RevenueCat) via Capacitor; no navegador tudo é simulado. Expõe `window.LOJA` |
 | `lembrete.js` | Lembrete diário: notificação local agendada no celular (sem servidor nem internet), um aviso por dia, ligado às 07:00. Expõe `window.LEMBRETE` |
+| `atualizar.js` | Atualização dentro do app (Play In-App Updates no Android, aviso com link da App Store no iPhone). Expõe `window.ATUALIZAR` |
 | `versao.js` | **Versão do app** (`self.VERSAO`, ex. `1.0.37`). Aparece no rodapé do Premium e alimenta o cache do `sw.js` e a versão do APK |
 | `sw.js` | Service worker com cache offline. O nome do cache vem de `versao.js`. As fotos entram no cache conforme aparecem |
 | `manifest.json`, `icon*`, `apple-touch-icon.png` | PWA e ícones |
@@ -156,6 +157,17 @@ Cada carta em `window.VERSES`:
 - Os textos não revelam o versículo (para não estragar o raspar) e seguem a regra de evitar "prêmio", "sorte" e "raspadinha".
 - No navegador não toca: a escolha fica guardada e o painel avisa que o aviso só funciona no app.
 
+### Atualização dentro do app
+
+- `atualizar.js` usa o plugin `@capawesome/capacitor-app-update`. Procura 4 s depois de abrir e de novo ao voltar para o app
+  se passaram 6 horas; na Coleção há "Procurar atualização" (só no app). Pedido do Flavio: atualizar sem abrir a loja.
+- Android: atualização flexível da Google Play. A Play mostra a própria janela "Atualizar?", baixa por trás e então a
+  folha `#atualizacao` oferece "Reiniciar agora" (`completeFlexibleUpdate`). Se a Play só permitir a imediata, usa a tela cheia dela.
+  Só funciona em app instalado pela Play (APK de teste não recebe). Se a pessoa recusar, só pergunta sozinho de novo em 3 dias.
+- iPhone: a Apple não permite instalar por dentro. Com `APP_STORE_ID` preenchido em `atualizar.js`, compara a versão da
+  App Store com `VERSAO` e oferece abrir a página do app. Vazio = nada aparece no iPhone.
+- Não usamos atualização "ao vivo" do código web (sem passar pela loja).
+
 ## Como testar
 
 - Navegador: `cd web && python3 -m http.server 8000` e abra http://localhost:8000.
@@ -170,7 +182,7 @@ Cada carta em `window.VERSES`:
 ## Apps das lojas (`app/`)
 
 - Capacitor 8.6, appId `com.toquesagrado.app`, plugins `@capacitor-community/admob`, `@capacitor/share`, `@capacitor/filesystem` (compartilhar a imagem no app),
-  `@capacitor/local-notifications` (lembrete diário, em `lembrete.js`) e `@revenuecat/purchases-capacitor`, acessados
+  `@capacitor/local-notifications` (lembrete diário, em `lembrete.js`), `@capawesome/capacitor-app-update` (atualização, em `atualizar.js`) e `@revenuecat/purchases-capacitor`, acessados
   por `window.Capacitor.Plugins`.
 - `npm run sync` (dentro de `app/`) roda `ferramentas/copiar-web.sh`, que copia os arquivos de `web/` para
   `app/www/`, e depois `npx cap sync`. **Se criar um arquivo novo em `web/` que o app usa, inclua-o na lista do

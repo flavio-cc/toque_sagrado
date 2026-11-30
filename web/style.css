@@ -259,4 +259,6 @@ canvas.mini.carregando { background: linear-gradient(100deg, #e6dcc6 30%, #f3ecd
 .ouvir.carregando .ondas { display: none; }
 .ouvir.carregando .tocar { display: inline; opacity: .6; }
 
+.procurar { display: block; margin: 2px auto 0; font-size: 13px; }
+.procurar[hidden] { display: none; }
 .versao { text-align: center; margin: 14px 0 0; font: 500 11px var(--sans); letter-spacing: .06em; color: #a89a7e; opacity: .8; }

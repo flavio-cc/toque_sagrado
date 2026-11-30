@@ -687,6 +687,56 @@
   $("fechar-lembrete").onclick = function () { $("lembrete").hidden = true; };
   atualizarLembrete();
 
+  // ---------- atualização dentro do app ----------
+  // Android: a Play baixa por trás e aqui oferecemos reiniciar. iPhone: abre a App Store. Nada no navegador.
+  var A = window.ATUALIZAR, telaAtualizacao = null;
+  function mostrarAtualizacao(r) {
+    telaAtualizacao = r;
+    var pronta = r.estado === "pronta", disponivel = r.estado === "disponivel";
+    $("atualizacao-titulo").textContent = pronta ? "Atualização pronta" : disponivel ? "Nova versão disponível" : "Procurar atualização";
+    $("atualizacao-texto").textContent =
+      pronta ? "A versão nova já foi baixada. O app fecha e abre de novo em poucos segundos, e suas cartas continuam guardadas."
+      : disponivel ? "A versão " + (r.versao || "nova") + " do Toque Sagrado está na App Store."
+      : r.estado === "atual" ? "Você já está na versão mais nova (" + (window.VERSAO || "?") + ")."
+      : r.estado === "baixando" ? "A versão nova está sendo baixada. Avisamos aqui quando estiver pronta."
+      : r.estado === "recusada" ? "Tudo bem. Você pode atualizar depois por aqui mesmo."
+      : "Não foi possível procurar agora. Confira a internet e tente de novo." +
+        (window.LOJA.anunciosDeTeste && r.motivo ? " (" + r.motivo + ")" : "");
+    $("atualizacao-sim").hidden = !(pronta || disponivel);
+    $("atualizacao-sim").textContent = pronta ? "Reiniciar agora" : "Atualizar";
+    $("atualizacao-nao").textContent = pronta || disponivel ? "Agora não" : "Fechar";
+    $("atualizacao").hidden = false;
+  }
+  $("atualizacao-sim").onclick = function () {
+    var r = telaAtualizacao || {};
+    $("atualizacao").hidden = true;
+    carregando(true, 15000);
+    (r.estado === "pronta" ? A.instalar() : A.abrirLoja()).then(function () { carregando(false); }, function () {
+      carregando(false);
+      mostrarAtualizacao({ estado: "erro" });
+    });
+  };
+  $("atualizacao-nao").onclick = function () {
+    var r = telaAtualizacao || {};
+    if (r.estado === "disponivel") A.recusar(r.versao);
+    $("atualizacao").hidden = true;
+  };
+  $("btn-atualizar").hidden = !A.disponivel;
+  $("btn-atualizar").onclick = function () {
+    carregando(true, 30000);
+    A.verificar(true).then(function (r) {
+      carregando(false);
+      // no Android, quando há versão nova, a própria Play abre a janela "Atualizar?"; aqui só mostramos o resultado
+      mostrarAtualizacao(r);
+    });
+  };
+  A.aoAvisar(mostrarAtualizacao);
+  if (A.disponivel) {
+    // procura alguns segundos depois de abrir, para não atrapalhar a carta do dia, e de novo ao voltar depois de horas
+    setTimeout(function () { A.verificar(false); }, 4000);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) A.aoVoltar(); });
+  }
+
   // ---------- recomeçar (só no modo de teste) ----------
   // Apaga coleção, sequência, humor e preferências; pede um segundo toque para confirmar.
   function recomecar() {

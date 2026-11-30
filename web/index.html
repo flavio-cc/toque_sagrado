@@ -76,6 +76,7 @@
     <button id="btn-premium" class="botao-extra botao-premium"><strong>Premium e ofertas</strong><small>Cartas ilimitadas, sem anúncios, apoie o app</small></button>
     <p class="credito">Texto bíblico: Bíblia Livre, licença CC BY 3.0 BR.</p>
     <p id="versao-colecao" class="versao" hidden></p>
+    <button id="btn-atualizar" class="link procurar" hidden>Procurar atualização</button>
     <button id="btn-recomecar" class="link recomecar" hidden>Recomeçar teste do zero</button>
   </section>
 </main>
@@ -137,6 +138,14 @@
     <button id="fechar-lembrete" class="link">Fechar</button>
   </div>
 </div>
+<div id="atualizacao" class="sobre" hidden>
+  <div class="sobre-caixa formato">
+    <p id="atualizacao-titulo" class="formato-titulo">Nova versão disponível</p>
+    <p id="atualizacao-texto" class="premium-nota"></p>
+    <button id="atualizacao-sim" class="lembrete-botao">Atualizar</button>
+    <button id="atualizacao-nao" class="link">Agora não</button>
+  </div>
+</div>
 <div id="formato" class="sobre" hidden>
   <div class="sobre-caixa formato">
     <p class="formato-titulo">Compartilhar como</p>
@@ -169,6 +178,7 @@
 <script src="cena.js"></script>
 <script src="loja.js"></script>
 <script src="lembrete.js"></script>
+<script src="atualizar.js"></script>
 <script src="versao.js"></script>
 <script src="app.js"></script>
 </body>
