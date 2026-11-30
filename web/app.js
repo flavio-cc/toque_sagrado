@@ -6,7 +6,7 @@
   var LIMITE_EXTRAS = 3;   // cartas extras grátis por dia
   var LIMITE_ANUNCIOS = 3; // cartas a mais por dia, uma por anúncio premiado assistido
   var EXPLORACAO = 0.2;
-  var PESO = { ouvir: 2, ler: 3, compartilhar: 3, favoritar: 2, guardar: 1, saiu: -1 };
+  var PESO = { ouvir: 2, ler: 3, compartilhar: 3, favoritar: 2, desfavoritar: -2, saiu: -1 };
 
   // ---------- estado local ----------
   var CHAVE = "salmos-v2";
@@ -317,21 +317,21 @@
     setTimeout(function () { window.LEMBRETE.primeiraCarta().then(atualizarLembrete); }, 1500);
   }
 
+  // Um botão só (coração), pedido do Flavio: tocar põe a carta na Coleção, tocar de novo tira.
+  // Antes havia "Guardar" e "Favoritar", que faziam quase a mesma coisa e não davam para desfazer.
   function atualizarBotoes() {
     var item = estado.colecao[atual.id];
-    $("a-guardar").classList.toggle("on", !!item);
-    $("a-guardar").querySelector("span").textContent = item ? "Guardado" : "Guardar";
-    $("a-fav").classList.toggle("on", !!(item && item.fav));
-    $("a-fav").querySelector("span").textContent = item && item.fav ? "Favorito" : "Favoritar";
-  }
-  function guardar() {
-    if (!estado.colecao[atual.id]) { estado.colecao[atual.id] = { ts: Date.now(), fav: false, semente: atual.semente }; registrar(atual, "guardar"); }
-    atualizarBotoes();
+    $("a-fav").classList.toggle("on", !!item);
+    $("a-fav").querySelector("span").textContent = item ? "Favorito" : "Favoritar";
   }
   function favoritar() {
-    guardar();
-    var item = estado.colecao[atual.id];
-    if (!item.fav) { item.fav = true; registrar(atual, "favoritar"); }
+    if (estado.colecao[atual.id]) {
+      delete estado.colecao[atual.id];
+      registrar(atual, "desfavoritar");
+    } else {
+      estado.colecao[atual.id] = { ts: Date.now(), fav: true, semente: atual.semente };
+      registrar(atual, "favoritar");
+    }
     atualizarBotoes();
   }
 
@@ -487,7 +487,7 @@
     var ids = Object.keys(estado.colecao);
     var l = $("lista"); l.innerHTML = "";
     if (!ids.length) {
-      l.innerHTML = '<p class="vazio">Nada guardado ainda. Raspe uma carta e toque em Guardar.</p>';
+      l.innerHTML = '<p class="vazio">Nenhuma carta ainda. Raspe uma carta e toque no coração.</p>';
     }
     ids.sort(function (a, b) { return estado.colecao[b].ts - estado.colecao[a].ts; });
     mostrar("colecao");
@@ -502,7 +502,7 @@
       d.onclick = function () { abrirCarta(v, "Da sua coleção", false, true); };
       var t = document.createElement("p"); t.className = "t"; t.textContent = v.texto;
       var r = document.createElement("p"); r.className = "r";
-      r.textContent = v.ref + (estado.colecao[id].fav ? "  ♥" : "");
+      r.textContent = v.ref;
       var th = document.createElement("canvas"); th.className = "mini";
       var txt = document.createElement("div"); txt.className = "txt";
       txt.appendChild(t); txt.appendChild(r);
@@ -515,7 +515,7 @@
 
   // ---------- ligações ----------
   function abrirExtra() {
-    // trocar de carta em menos de 3 s sem guardar conta como sinal negativo
+    // trocar de carta em menos de 3 s sem favoritar conta como sinal negativo
     if (atual && !ehDiaria && Date.now() - abertoEm < 3000 && !estado.colecao[atual.id]) registrar(atual, "saiu");
     var h = humorAtual();
     abrirCarta(escolherPersonalizada(), h ? paraQuem(h) : "Uma carta para você");
@@ -564,7 +564,6 @@
   $("link-premium").onclick = abrirPremium;
   $("btn-premium").onclick = abrirPremium;
   $("a-ouvir").onclick = ouvir;
-  $("a-guardar").onclick = guardar;
   $("a-fav").onclick = favoritar;
   $("a-compartilhar").onclick = compartilhar;
   $("a-ler").onclick = function () { registrar(atual, "ler"); abrirLeitor(atual); };

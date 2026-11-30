@@ -7,7 +7,7 @@ Este arquivo explica o projeto para qualquer IA (Claude, Copilot, Cursor, ChatGP
 
 Toque Sagrado (em inglês, SacredTouch) é uma raspadinha de versículos. A pessoa raspa a carta com o dedo e
 revela um versículo de Salmos ou Provérbios sobre uma imagem pintada. Não há aposta, prêmio nem sorteio:
-o "prêmio" é a frase. Cada dia tem uma carta grátis, a pessoa pode pedir cartas extras, guardar, favoritar,
+o "prêmio" é a frase. Cada dia tem uma carta grátis, a pessoa pode pedir cartas extras, favoritar (guarda na Coleção),
 ouvir a narração, ler o capítulo inteiro e compartilhar a imagem nas redes.
 
 - Dono: Flavio. Ele escreve em português; responda e escreva textos de interface em português do Brasil.
@@ -76,7 +76,7 @@ Cada carta em `window.VERSES`:
   da data + `estado.aparelho` (número aleatório do celular), com peso maior para `POP` alto. Fica em `estado.dia.carta`
   e não muda no mesmo dia. Antes era igual para todos (só as `POP >= 2`, pelo hash da data); pedido do Flavio mudar.
 - Cartas extras: `escolherPersonalizada()` pondera os temas pelo humor escolhido nos chips e pelas notas
-  aprendidas com o que a pessoa faz (`PESO`: ouvir 2, ler 3, compartilhar 3, favoritar 2, guardar 1, sair sem
+  aprendidas com o que a pessoa faz (`PESO`: ouvir 2, ler 3, compartilhar 3, favoritar 2, desfavoritar -2, sair sem
   interagir -1), com 20% de exploração (`EXPLORACAO`) e evitando repetir as já vistas.
 
 ### Imagem única por raspada (`cena.js`)
