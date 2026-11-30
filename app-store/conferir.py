@@ -43,6 +43,7 @@ app = get("/v1/apps?filter[bundleId]=" + BUNDLE)["data"][0]
 APP = app["id"]
 a = app["attributes"]
 secao("App")
+print("  Apple ID (número da App Store):", APP)
 print("  nome:", a.get("name"), "| idioma:", a.get("primaryLocale"), "| direitos de conteúdo:", a.get("contentRightsDeclaration"),
       "| versão no repositório:", VERSAO)
 if not a.get("contentRightsDeclaration"):

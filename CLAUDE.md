@@ -164,8 +164,9 @@ Cada carta em `window.VERSES`:
 - Android: atualização flexível da Google Play. A Play mostra a própria janela "Atualizar?", baixa por trás e então a
   folha `#atualizacao` oferece "Reiniciar agora" (`completeFlexibleUpdate`). Se a Play só permitir a imediata, usa a tela cheia dela.
   Só funciona em app instalado pela Play (APK de teste não recebe). Se a pessoa recusar, só pergunta sozinho de novo em 3 dias.
-- iPhone: a Apple não permite instalar por dentro. Com `APP_STORE_ID` preenchido em `atualizar.js`, compara a versão da
-  App Store com `VERSAO` e oferece abrir a página do app. Vazio = nada aparece no iPhone.
+- iPhone: a Apple não permite instalar por dentro. `APP_STORE_ID` em `atualizar.js` (6830687000, o Apple ID do app) liga o aviso:
+  compara a versão da App Store com `VERSAO` e oferece abrir a página do app. Se a App Store não responder (app ainda não
+  publicado), conta como "em dia". Vazio = nada aparece no iPhone. `app-store/conferir.py` mostra o Apple ID.
 - Não usamos atualização "ao vivo" do código web (sem passar pela loja).
 
 ## Como testar
